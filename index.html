@@ -2248,20 +2248,19 @@
 
         function checkHiromiReadToEnd() {
             const box = document.getElementById('patient-modal-content');
-            if (hiromiPending || !box || !activePatient || activePatient.id !== "F5-57") return;
-            localStorage.getItem(HIROMI_DONE_KEY, 'true');
+            if (curseBroken || localStorage.getItem(HIROMI_DONE_KEY) === 'true' || hiromiPending || !box || !activePatient || activePatient.id !== "F5-57") return;
             if (!box.textContent.includes('END OF AVAILABLE RECORD')) return;
             if (box.scrollTop + box.clientHeight < box.scrollHeight - 60) return;
-            hiromiPending = true; 
+            hiromiPending = true;
             activePatientTimers.push(setTimeout(() => {
+                if (curseBroken || !activePatient || activePatient.id !== "F5-57") return;
+                localStorage.setItem(HIROMI_DONE_KEY, 'true');
                 const overlay = document.getElementById('hiromi-red-overlay');
                 if (overlay) overlay.classList.remove('hidden');
                 playHavenbrookSound('glitch-soft');
                 activePatientTimers.push(setTimeout(() => {
-                    localStorage.setItem(HIROMI_DONE_KEY, 'true');
                     closePatientModal();
-                    showMayaNotification(); 
-                    
+                    showMayaNotification();
                 }, 10000));
             }, 3000));
         }
@@ -2951,6 +2950,7 @@ function applyPatientTheme(isRed) {
            ========================================================================== */
         const MAYA_READ_KEY = 'havenbrook_maya_trigger_documents';
         const MAYA_MESSAGE_OPENED_KEY = 'havenbrook_maya_message_opened';
+        const MAYA_NOTIFICATION_SHOWN_KEY = 'havenbrook_maya_notification_shown';
         let mayaNotificationTimer = null;
 
         function markMayaTriggerDocument(patientId) {
@@ -2965,10 +2965,9 @@ function applyPatientTheme(isRed) {
 
         function showMayaNotification() {
             const notification = document.getElementById('maya-notification');
-            if (!notification) return;
+            if (!notification || localStorage.getItem(MAYA_NOTIFICATION_SHOWN_KEY) === 'true') return;
 
-            // Always show the incoming message after Hiromi's sequence. A stale
-            // local flag must never silently suppress the notification.
+            localStorage.setItem(MAYA_NOTIFICATION_SHOWN_KEY, 'true');
             notification.classList.remove('hidden');
             }
 
@@ -2994,7 +2993,7 @@ function applyPatientTheme(isRed) {
 
         function restartGame() {
             ['havenbrook_curse_broken', 'havenbrook_intro_seen', 'havenbrook_hiromi_done', 'havenbrook_ban_until',
-             'havenbrook_maya_trigger_documents', 'havenbrook_maya_message_opened'].forEach(k => localStorage.removeItem(k));
+             'havenbrook_maya_trigger_documents', 'havenbrook_maya_message_opened', 'havenbrook_maya_notification_shown'].forEach(k => localStorage.removeItem(k));
             location.reload();
         }
 
@@ -3022,7 +3021,9 @@ function applyPatientTheme(isRed) {
             initApp();
             const banUntil = Number(localStorage.getItem('havenbrook_ban_until'));
             if (banUntil > Date.now()) triggerLockoutBan(banUntil);
-            if (localStorage.getItem('havenbrook_hiromi_done') === 'true' && localStorage.getItem(MAYA_MESSAGE_OPENED_KEY) !== 'true') showMayaNotification();
+            if (!curseBroken && localStorage.getItem(HIROMI_DONE_KEY) === 'true' &&
+                localStorage.getItem(MAYA_NOTIFICATION_SHOWN_KEY) !== 'true' &&
+                localStorage.getItem(MAYA_MESSAGE_OPENED_KEY) !== 'true') showMayaNotification();
         };
     </script>
 
