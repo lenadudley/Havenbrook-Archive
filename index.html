@@ -2255,13 +2255,17 @@
             activePatientTimers.push(setTimeout(() => {
                 if (curseBroken || !activePatient || activePatient.id !== "F5-57") return;
                 localStorage.setItem(HIROMI_DONE_KEY, 'true');
+                localStorage.removeItem(MAYA_NOTIFICATION_SHOWN_KEY);
+                localStorage.removeItem(MAYA_MESSAGE_OPENED_KEY);
                 const overlay = document.getElementById('hiromi-red-overlay');
                 if (overlay) overlay.classList.remove('hidden');
                 playHavenbrookSound('glitch-soft');
-                activePatientTimers.push(setTimeout(() => {
-                    closePatientModal();
+                // Not in activePatientTimers: closing the file must not cancel Maya's message.
+                setTimeout(() => {
+                    if (curseBroken) return;
+                    if (activePatient && activePatient.id === "F5-57") closePatientModal();
                     showMayaNotification();
-                }, 10000));
+                }, 10000);
             }, 3000));
         }
         document.addEventListener('scroll', checkHiromiReadToEnd, true);
