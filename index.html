@@ -3120,7 +3120,7 @@ function applyPatientTheme(isRed) {
 
         function showMayaNotification() {
             const notification = document.getElementById('maya-notification');
-            if (!notification || localStorage.getItem(MAYA_NOTIFICATION_SHOWN_KEY) === 'true') return;
+            if (!notification) return;
 
             localStorage.setItem(MAYA_NOTIFICATION_SHOWN_KEY, 'true');
             notification.classList.remove('hidden');
@@ -3177,7 +3177,6 @@ function applyPatientTheme(isRed) {
             const banUntil = Number(localStorage.getItem('havenbrook_ban_until'));
             if (banUntil > Date.now()) triggerLockoutBan(banUntil);
             if (!curseBroken && localStorage.getItem(HIROMI_DONE_KEY) === 'true' &&
-                localStorage.getItem(MAYA_NOTIFICATION_SHOWN_KEY) !== 'true' &&
                 localStorage.getItem(MAYA_MESSAGE_OPENED_KEY) !== 'true') showMayaNotification();
         };
     </script>
